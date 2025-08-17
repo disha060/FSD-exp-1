@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced Dashboard</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+    function toggleDark() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+    }
+    // Check for saved dark mode preference
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200">
+
+  <!-- Navbar -->
+  <nav class="bg-primary-600 dark:bg-gray-800 text-white p-4 flex justify-between items-center shadow-lg sticky top-0 z-50">
+    <div class="flex items-center space-x-4">
+      <button id="mobile-menu-button" class="md:hidden text-white focus:outline-none">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+      <h1 class="text-2xl font-bold flex items-center">
+        <i class="fas fa-chart-line mr-2"></i> My Dashboard
+      </h1>
+    </div>
+    <div class="flex gap-3 items-center">
+      <div class="relative hidden sm:block">
+        <input type="text" placeholder="Search..." class="bg-primary-500 dark:bg-gray-700 text-white placeholder-white/80 rounded-full py-1 px-4 pl-10 focus:outline-none focus:ring-2 focus:ring-white/50 w-48">
+        <i class="fas fa-search absolute left-3 top-2 text-white/80"></i>
+      </div>
+      <div class="relative">
+        <button class="relative p-1 rounded-full hover:bg-primary-500/20">
+          <i class="fas fa-bell text-xl"></i>
+          <span class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
+        </button>
+      </div>
+      <div class="hidden md:flex items-center space-x-2">
+        <div class="h-8 w-8 rounded-full bg-primary-400 flex items-center justify-center">
+          <i class="fas fa-user"></i>
+        </div>
+        <span class="font-medium">Admin</span>
+      </div>
+      <button onclick="toggleDark()" class="bg-white/10 hover:bg-white/20 p-2 rounded-full transition">
+        <i class="fas fa-moon dark:hidden"></i>
+        <i class="fas fa-sun hidden dark:block"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="flex">
+    <!-- Mobile Sidebar (hidden by default) -->
+    <aside id="mobile-sidebar" class="w-64 bg-white dark:bg-gray-800 h-screen p-4 shadow-lg fixed z-40 transform -translate-x-full md:hidden transition-transform duration-300">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold">Menu</h2>
+        <button id="close-mobile-menu" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <ul class="space-y-2">
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium">
+            <i class="fas fa-home mr-3"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-users mr-3"></i> Users
+            <span class="ml-auto bg-primary-100 dark:bg-gray-700 text-primary-800 dark:text-primary-200 text-xs font-medium px-2 py-0.5 rounded-full">24</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-cog mr-3"></i> Settings
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-chart-pie mr-3"></i> Reports
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-envelope mr-3"></i> Messages
+            <span class="ml-auto bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs font-medium px-2 py-0.5 rounded-full">3</span>
+          </a>
+        </li>
+      </ul>
+      <div class="mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div class="flex items-center space-x-3">
+          <div class="h-10 w-10 rounded-full bg-primary-400 flex items-center justify-center text-white">
+            <i class="fas fa-user"></i>
+          </div>
+          <div>
+            <p class="font-medium">Admin User</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">admin@example.com</p>
+          </div>
+        </div>
+        <button class="mt-4 w-full py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition">
+          <i class="fas fa-sign-out-alt mr-2"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Desktop Sidebar -->
+    <aside class="w-64 bg-white dark:bg-gray-800 h-screen p-4 shadow hidden md:block">
+      <div class="mb-6">
+        <h2 class="text-xl font-bold flex items-center">
+          <i class="fas fa-chart-line mr-2 text-primary-600 dark:text-primary-400"></i> Dashboard
+        </h2>
+      </div>
+      <ul class="space-y-1">
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium">
+            <i class="fas fa-home mr-3"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-users mr-3"></i> Users
+            <span class="ml-auto bg-primary-100 dark:bg-gray-700 text-primary-800 dark:text-primary-200 text-xs font-medium px-2 py-0.5 rounded-full">24</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-cog mr-3"></i> Settings
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-chart-pie mr-3"></i> Reports
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center p-3 rounded-lg hover:bg-primary-100 dark:hover:bg-gray-700">
+            <i class="fas fa-envelope mr-3"></i> Messages
+            <span class="ml-auto bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs font-medium px-2 py-0.5 rounded-full">3</span>
+          </a>
+        </li>
+      </ul>
+      <div class="mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div class="flex items-center space-x-3">
+          <div class="h-10 w-10 rounded-full bg-primary-400 flex items-center justify-center text-white">
+            <i class="fas fa-user"></i>
+          </div>
+          <div>
+            <p class="font-medium">Admin User</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">admin@example.com</p>
+          </div>
+        </div>
+        <button class="mt-4 w-full py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition">
+          <i class="fas fa-sign-out-alt mr-2"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-8">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-semibold">Welcome Back, Admin 👋</h2>
+        <div class="flex space-x-2">
+          <button class="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center">
+            <i class="fas fa-calendar-alt mr-2"></i> Last 30 Days
+            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+          </button>
+          <button class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center">
+            <i class="fas fa-plus mr-2"></i> Add New
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border-l-4 border-primary-500">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-gray-500 dark:text-gray-400 font-medium">Total Users</p>
+              <h3 class="text-2xl font-bold mt-1">2,340</h3>
+            </div>
+            <div class="bg-primary-100 dark:bg-primary-900/30 p-3 rounded-lg">
+              <i class="fas fa-users text-primary-600 dark:text-primary-400"></i>
+            </div>
+          </div>
+          <p class="text-sm mt-3 text-green-600 dark:text-green-400">
+            <i class="fas fa-arrow-up mr-1"></i> 12.5% from last month
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border-l-4 border-blue-500">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-gray-500 dark:text-gray-400 font-medium">Revenue</p>
+              <h3 class="text-2xl font-bold mt-1">$12,560</h3>
+            </div>
+            <div class="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg">
+              <i class="fas fa-dollar-sign text-blue-600 dark:text-blue-400"></i>
+            </div>
+          </div>
+          <p class="text-sm mt-3 text-green-600 dark:text-green-400">
+            <i class="fas fa-arrow-up mr-1"></i> 8.3% from last month
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border-l-4 border-purple-500">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-gray-500 dark:text-gray-400 font-medium">Orders</p>
+              <h3 class="text-2xl font-bold mt-1">1,250</h3>
+            </div>
+            <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-lg">
+              <i class="fas fa-shopping-cart text-purple-600 dark:text-purple-400"></i>
+            </div>
+          </div>
+          <p class="text-sm mt-3 text-red-600 dark:text-red-400">
+            <i class="fas fa-arrow-down mr-1"></i> 2.1% from last month
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border-l-4 border-green-500">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-gray-500 dark:text-gray-400 font-medium">Conversion</p>
+              <h3 class="text-2xl font-bold mt-1">3.6%</h3>
+            </div>
+            <div class="bg-green-100 dark:bg-green-900/30 p-3 rounded-lg">
+              <i class="fas fa-percentage text-green-600 dark:text-green-400"></i>
+            </div>
+          </div>
+          <p class="text-sm mt-3 text-green-600 dark:text-green-400">
+            <i class="fas fa-arrow-up mr-1"></i> 0.8% from last month
+          </p>
+        </div>
+      </div>
+
+      <!-- Charts and Tables Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Line Chart -->
+        <div class="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg">Revenue Overview</h3>
+            <div class="flex space-x-2">
+              <button class="text-xs px-3 py-1 bg-primary-100 dark:bg-gray-700 text-primary-800 dark:text-primary-200 rounded-full">Year</button>
+              <button class="text-xs px-3 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full">Month</button>
+              <button class="text-xs px-3 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full">Week</button>
+            </div>
+          </div>
+          <div class="h-64 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+            <p class="text-gray-500 dark:text-gray-400">Line Chart Placeholder</p>
+          </div>
+          <div class="mt-4 flex justify-between text-sm text-gray-500 dark:text-gray-400">
+            <span>Jan</span>
+            <span>Feb</span>
+            <span>Mar</span>
+            <span>Apr</span>
+            <span>May</span>
+            <span>Jun</span>
+            <span>Jul</span>
+          </div>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+          <h3 class="font-bold text-lg mb-4">Traffic Sources</h3>
+          <div class="h-64 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+            <p class="text-gray-500 dark:text-gray-400">Pie Chart Placeholder</p>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex items-center">
+              <div class="h-3 w-3 rounded-full bg-primary-500 mr-2"></div>
+              <span class="text-sm">Direct - 45%</span>
+            </div>
+            <div class="flex items-center">
+              <div class="h-3 w-3 rounded-full bg-blue-500 mr-2"></div>
+              <span class="text-sm">Organic - 25%</span>
+            </div>
+            <div class="flex items-center">
+              <div class="h-3 w-3 rounded-full bg-purple-500 mr-2"></div>
+              <span class="text-sm">Social - 15%</span>
+            </div>
+            <div class="flex items-center">
+              <div class="h-3 w-3 rounded-full bg-green-500 mr-2"></div>
+              <span class="text-sm">Referral - 10%</span>
+            </div>
+            <div class="flex items-center">
+              <div class="h-3 w-3 rounded-full bg-yellow-500 mr-2"></div>
+              <span class="text-sm">Other - 5%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Activity -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg">Recent Activity</h3>
+            <button class="text-primary-600 dark:text-primary-400 text-sm font-medium">View All</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-gray-100 dark:bg-gray-700 text-left text-sm">
+                  <th class="p-3 font-medium">User</th>
+                  <th class="p-3 font-medium">Action</th>
+                  <th class="p-3 font-medium">Date</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <td class="p-3 flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mr-2">
+                      <i class="fas fa-user text-primary-600 dark:text-primary-400 text-sm"></i>
+                    </div>
+                    Alice
+                  </td>
+                  <td class="p-3">Created an order</td>
+                  <td class="p-3 text-sm text-gray-500 dark:text-gray-400">2025-08-15</td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <td class="p-3 flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mr-2">
+                      <i class="fas fa-user text-blue-600 dark:text-blue-400 text-sm"></i>
+                    </div>
+                    Bob
+                  </td>
+                  <td class="p-3">Updated profile</td>
+                  <td class="p-3 text-sm text-gray-500 dark:text-gray-400">2025-08-14</td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <td class="p-3 flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mr-2">
+                      <i class="fas fa-user text-purple-600 dark:text-purple-400 text-sm"></i>
+                    </div>
+                    Charlie
+                  </td>
+                  <td class="p-3">Made a payment</td>
+                  <td class="p-3 text-sm text-gray-500 dark:text-gray-400">2025-08-13</td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <td class="p-3 flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mr-2">
+                      <i class="fas fa-user text-green-600 dark:text-green-400 text-sm"></i>
+                    </div>
+                    Dana
+                  </td>
+                  <td class="p-3">Submitted a ticket</td>
+                  <td class="p-3 text-sm text-gray-500 dark:text-gray-400">2025-08-12</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg">Recent Orders</h3>
+            <button class="text-primary-600 dark:text-primary-400 text-sm font-medium">View All</button>
+          </div>
+          <div class="space-y-4">
+            <div class="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-lg">
+              <div class="bg-primary-100 dark:bg-primary-900/30 p-2 rounded-lg mr-3">
+                <i class="fas fa-shopping-bag text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium">Order #1001</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">$125.00 • 2 items</p>
+              </div>
+              <span class="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full">Completed</span>
+            </div>
+            <div class="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-lg">
+              <div class="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg mr-3">
+                <i class="fas fa-shopping-bag text-blue-600 dark:text-blue-400"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium">Order #1002</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">$89.99 • 1 item</p>
+              </div>
+              <span class="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-xs px-2 py-1 rounded-full">Processing</span>
+            </div>
+            <div class="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-lg">
+              <div class="bg-purple-100 dark:bg-purple-900/30 p-2 rounded-lg mr-3">
+                <i class="fas fa-shopping-bag text-purple-600 dark:text-purple-400"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium">Order #1003</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">$245.50 • 3 items</p>
+              </div>
+              <span class="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full">Completed</span>
+            </div>
+            <div class="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-lg">
+              <div class="bg-red-100 dark:bg-red-900/30 p-2 rounded-lg mr-3">
+                <i class="fas fa-shopping-bag text-red-600 dark:text-red-400"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium">Order #1004</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">$75.25 • 1 item</p>
+              </div>
+              <span class="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 text-xs px-2 py-1 rounded-full">Cancelled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="mt-8 bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+        <h3 class="font-bold text-lg mb-4">Quick Stats</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Avg. Session</p>
+            <p class="text-xl font-bold">2m 45s</p>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Bounce Rate</p>
+            <p class="text-xl font-bold">42.5%</p>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <p class="text-sm text-gray-500 dark:text-gray-400">New Sessions</p>
+            <p class="text-xl font-bold">68.3%</p>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Pages/Session</p>
+            <p class="text-xl font-bold">3.2</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const closeMobileMenu = document.getElementById('close-mobile-menu');
+    const mobileSidebar = document.getElementById('mobile-sidebar');
+    
+    mobileMenuButton.addEventListener('click', () => {
+      mobileSidebar.classList.remove('-translate-x-full');
+    });
+    
+    closeMobileMenu.addEventListener('click', () => {
+      mobileSidebar.classList.add('-translate-x-full');
+    });
+  </script>
+</body>
+</html>
