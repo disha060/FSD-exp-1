@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipe Finder</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍲</text></svg>">
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-orange-500 text-white px-6 py-4 flex justify-between items-center shadow-md">
+    <div class="text-xl font-bold flex items-center gap-2">
+      <i class="fas fa-utensils"></i>
+      <span>Recipe Finder</span>
+    </div>
+    <ul class="hidden md:flex gap-6">
+      <li class="cursor-pointer hover:underline transition"><a href="#home">Home</a></li>
+      <li class="cursor-pointer hover:underline transition"><a href="#popular">Popular</a></li>
+      <li class="cursor-pointer hover:underline transition"><a href="#about">About</a></li>
+    </ul>
+    <!-- Mobile menu -->
+    <div class="md:hidden cursor-pointer text-2xl" id="mobileMenuBtn">☰</div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden md:hidden bg-orange-400 text-white px-6 py-2 shadow-lg">
+    <ul class="flex flex-col gap-3">
+      <li class="cursor-pointer hover:underline transition py-1"><a href="#home">Home</a></li>
+      <li class="cursor-pointer hover:underline transition py-1"><a href="#popular">Popular</a></li>
+      <li class="cursor-pointer hover:underline transition py-1"><a href="#about">About</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-grow">
+    <!-- Hero Section -->
+    <section id="home" class="bg-gradient-to-r from-orange-400 to-orange-600 text-white py-12 px-6 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Discover Delicious Recipes</h1>
+      <p class="text-xl mb-8 max-w-2xl mx-auto">Find your next favorite meal with our extensive collection of recipes from around the world.</p>
+      
+      <!-- Search Section -->
+      <div class="max-w-2xl mx-auto relative">
+        <input id="searchInput" type="text" placeholder="Search recipe or ingredient..."
+          class="border-0 rounded-full px-6 py-3 w-full focus:outline-none focus:ring-2 focus:ring-orange-300 shadow-lg text-gray-800">
+        <button onclick="searchRecipes()" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-orange-700 text-white px-4 py-2 rounded-full hover:bg-orange-800 transition">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Popular Recipes -->
+    <section id="popular" class="py-12 px-6">
+      <h2 class="text-3xl font-bold text-center mb-8">Popular Recipes</h2>
+      <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" id="popularRecipes"></div>
+    </section>
+
+    <!-- Search Results -->
+    <section class="py-8 px-6">
+      <h2 id="searchResultsTitle" class="text-2xl font-bold mb-6 hidden">Search Results</h2>
+      <div id="recipes" class="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+      <div id="loading" class="text-center py-8 hidden">
+        <i class="fas fa-spinner fa-spin text-4xl text-orange-500 mb-2"></i>
+        <p class="text-gray-600">Loading recipes...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="recipeModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-2xl p-6 w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-600 hover:text-orange-500 text-3xl transition">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-8">
+    <div class="container mx-auto px-6">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-4 md:mb-0">
+          <h3 class="text-xl font-bold mb-2">🍲 Recipe Finder</h3>
+          <p class="text-gray-400">Discover your next favorite meal</p>
+        </div>
+        <div class="flex gap-4">
+          <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400">
+        <p>Powered by TheMealDB API &copy; ${new Date().getFullYear()}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // DOM Elements
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const searchInput = document.getElementById('searchInput');
+    
+    // Toggle mobile menu
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Load popular recipes on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPopularRecipes();
+      
+      // Add event listener for Enter key in search
+      searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          searchRecipes();
+        }
+      });
+    });
+
+    // Load popular recipes
+    async function loadPopularRecipes() {
+      const popularRecipesDiv = document.getElementById('popularRecipes');
+      popularRecipesDiv.innerHTML = '<div class="col-span-full text-center"><i class="fas fa-spinner fa-spin text-2xl text-orange-500"></i></div>';
+      
+      try {
+        const res = await fetch('https://www.themealdb.com/api/json/v1/1/filter.php?c=Seafood');
+        const data = await res.json();
+        
+        if (data.meals) {
+          popularRecipesDiv.innerHTML = '';
+          // Show only first 8 popular recipes
+          data.meals.slice(0, 8).forEach(meal => {
+            popularRecipesDiv.appendChild(createRecipeCard(meal));
+          });
+        }
+      } catch (error) {
+        popularRecipesDiv.innerHTML = '<p class="col-span-full text-center text-red-500">Failed to load popular recipes. Please try again later.</p>';
+      }
+    }
+
+    // Search recipes
+    async function searchRecipes() {
+      const query = searchInput.value.trim();
+      if (!query) {
+        alert('Please enter a search term');
+        return;
+      }
+
+      const recipesDiv = document.getElementById('recipes');
+      const loadingDiv = document.getElementById('loading');
+      const resultsTitle = document.getElementById('searchResultsTitle');
+      
+      recipesDiv.innerHTML = '';
+      resultsTitle.classList.remove('hidden');
+      loadingDiv.classList.remove('hidden');
+      
+      try {
+        const url = query.includes(" ")
+          ? `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`
+          : `https://www.themealdb.com/api/json/v1/1/filter.php?i=${query}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        loadingDiv.classList.add('hidden');
+        
+        if (data.meals) {
+          data.meals.forEach(meal => {
+            recipesDiv.appendChild(createRecipeCard(meal));
+          });
+        } else {
+          recipesDiv.innerHTML = `
+            <div class="col-span-full text-center py-12">
+              <i class="fas fa-utensils text-5xl text-gray-400 mb-4"></i>
+              <p class="text-xl text-gray-600">No recipes found for "${query}"</p>
+              <p class="text-gray-500">Try a different search term</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        loadingDiv.classList.add('hidden');
+        recipesDiv.innerHTML = `
+          <div class="col-span-full text-center py-12">
+            <i class="fas fa-exclamation-triangle text-5xl text-red-400 mb-4"></i>
+            <p class="text-xl text-gray-600">Failed to search recipes</p>
+            <p class="text-gray-500">Please check your connection and try again</p>
+          </div>
+        `;
+      }
+    }
+
+    // Create recipe card element
+    function createRecipeCard(meal) {
+      const card = document.createElement('div');
+      card.className = "bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden cursor-pointer transition transform hover:scale-[1.02] group";
+      card.innerHTML = `
+        <div class="relative">
+          <img src="${meal.strMealThumb}" alt="${meal.strMeal}" class="w-full h-48 object-cover group-hover:opacity-90 transition">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+            <span class="text-white font-medium">View Recipe</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h3 class="text-lg font-bold line-clamp-1">${meal.strMeal}</h3>
+          <div class="flex justify-between items-center mt-2">
+            <span class="text-sm text-gray-600">${meal.strCategory || "Unknown"}</span>
+            ${meal.strArea ? `<span class="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded-full">${meal.strArea}</span>` : ''}
+          </div>
+        </div>
+      `;
+      card.onclick = () => openModal(meal.idMeal);
+      return card;
+    }
+
+    // Open modal with recipe details
+    async function openModal(id) {
+      const modal = document.getElementById('recipeModal');
+      const modalBody = document.getElementById('modalBody');
+      
+      modalBody.innerHTML = `
+        <div class="text-center py-8">
+          <i class="fas fa-spinner fa-spin text-4xl text-orange-500"></i>
+          <p class="mt-2 text-gray-600">Loading recipe details...</p>
+        </div>
+      `;
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      
+      try {
+        const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+        const data = await res.json();
+        const meal = data.meals[0];
+
+        const ingredients = [];
+        for (let i = 1; i <= 20; i++) {
+          if (meal[`strIngredient${i}`]) {
+            ingredients.push(`${meal[`strIngredient${i}`]} - ${meal[`strMeasure${i}`]}`);
+          }
+        }
+
+        // Format instructions with paragraphs
+        const formattedInstructions = meal.strInstructions
+          .split('\r\n')
+          .filter(step => step.trim())
+          .map(step => `<p class="mb-3">${step}</p>`)
+          .join('');
+
+        modalBody.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-8">
+            <div>
+              <h2 class="text-3xl font-bold mb-4">${meal.strMeal}</h2>
+              <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">
+                  ${meal.strCategory}
+                </span>
+                ${meal.strArea ? `
+                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
+                  ${meal.strArea}
+                </span>
+                ` : ''}
+                ${meal.strTags ? meal.strTags.split(',').map(tag => `
+                  <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm">
+                    ${tag.trim()}
+                  </span>
+                `).join('') : ''}
+              </div>
+              
+              <img src="${meal.strMealThumb}" alt="${meal.strMeal}" class="w-full rounded-lg mb-6 shadow-md">
+              
+              ${meal.strSource ? `
+              <a href="${meal.strSource}" target="_blank" class="inline-block bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg mb-6 transition">
+                <i class="fas fa-external-link-alt mr-2"></i> Original Source
+              </a>
+              ` : ''}
+            </div>
+            
+            <div>
+              <h3 class="text-xl font-semibold mb-3 border-b pb-2">Ingredients</h3>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
+                ${ingredients.map(i => `
+                  <li class="flex items-center bg-gray-50 px-3 py-2 rounded-lg">
+                    <i class="fas fa-check-circle text-orange-500 mr-2"></i>
+                    <span>${i}</span>
+                  </li>
+                `).join("")}
+              </ul>
+              
+              <h3 class="text-xl font-semibold mb-3 border-b pb-2">Instructions</h3>
+              <div class="prose max-w-none">${formattedInstructions}</div>
+              
+              ${meal.strYoutube ? `
+              <div class="mt-6">
+                <a href="${meal.strYoutube}" target="_blank" class="inline-flex items-center bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+                  <i class="fab fa-youtube mr-2"></i> Watch on YouTube
+                </a>
+              </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        modalBody.innerHTML = `
+          <div class="text-center py-8">
+            <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+            <p class="text-xl text-gray-600">Failed to load recipe details</p>
+            <button onclick="closeModal()" class="mt-4 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition">
+              Close
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('recipeModal').classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+  </script>
+</body>
+</html>
